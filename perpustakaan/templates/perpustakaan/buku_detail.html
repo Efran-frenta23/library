@@ -1,0 +1,86 @@
+{% extends 'perpustakaan/base.html' %}
+
+{% block title %}{{ buku.judul }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-100">
+    <nav class="bg-green-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold">Perpustakaan Digital</h1>
+            <div class="space-x-4">
+                <a href="{% url 'dashboard' %}" class="hover:text-yellow-300">Dashboard</a>
+                <a href="{% url 'buku_list' %}" class="hover:text-yellow-300">Buku</a>
+                <a href="{% url 'profile' %}" class="hover:text-yellow-300">Profile</a>
+                <a href="{% url 'logout' %}" class="hover:text-yellow-300">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="mb-4 p-4 rounded-lg {% if message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 p-8">
+                <div>
+                    {% if buku.gambar %}
+                        <img src="{{ buku.gambar.url }}" alt="{{ buku.judul }}" class="w-full rounded-lg shadow-lg">
+                    {% else %}
+                        <div class="w-full h-96 bg-gray-300 rounded-lg flex items-center justify-center">
+                            <span class="text-gray-500">No Image</span>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="md:col-span-2">
+                    <span class="inline-block px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-bold mb-4">
+                        {{ buku.tema.nama_tema }}
+                    </span>
+                    <h1 class="text-4xl font-bold text-gray-800 mb-4">{{ buku.judul }}</h1>
+                    <p class="text-xl text-gray-600 mb-6">oleh {{ buku.penulis }}</p>
+
+                    <div class="mb-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-2">Deskripsi</h2>
+                        <p class="text-gray-700 leading-relaxed">{{ buku.deskripsi }}</p>
+                    </div>
+
+                    <div class="mb-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-2">Status</h2>
+                        <span class="inline-block px-4 py-2 rounded-full text-sm font-bold {% if buku.status %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                            {{ buku.status_display }}
+                        </span>
+                    </div>
+
+                    <div class="mb-6">
+                        <p class="text-gray-600">Ditambahkan: {{ buku.tanggal_dibuat|date:"d M Y" }}</p>
+                    </div>
+
+                    {% if buku.status %}
+                        {% if not sudah_dipinjam %}
+                            <a href="{% url 'pinjam_buku' buku.pk %}" class="inline-block bg-green-500 text-white px-8 py-3 rounded-lg font-bold hover:bg-green-600 transition">
+                                Pinjam Buku
+                            </a>
+                        {% else %}
+                            <button disabled class="inline-block bg-gray-300 text-gray-600 px-8 py-3 rounded-lg font-bold cursor-not-allowed">
+                                Sudah Dipinjam
+                            </button>
+                        {% endif %}
+                    {% else %}
+                        <button disabled class="inline-block bg-red-300 text-red-700 px-8 py-3 rounded-lg font-bold cursor-not-allowed">
+                            Tidak Tersedia
+                        </button>
+                    {% endif %}
+
+                    <a href="{% url 'buku_list' %}" class="inline-block ml-4 bg-gray-500 text-white px-8 py-3 rounded-lg font-bold hover:bg-gray-600 transition">
+                        Kembali
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

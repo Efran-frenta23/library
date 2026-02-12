@@ -1,0 +1,84 @@
+{% extends 'perpustakaan/base.html' %}
+
+{% block title %}Daftar Buku{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-100">
+    <nav class="bg-green-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold">Perpustakaan Digital</h1>
+            <div class="space-x-4">
+                <a href="{% url 'dashboard' %}" class="hover:text-yellow-300">Dashboard</a>
+                <a href="{% url 'buku_list' %}" class="hover:text-yellow-300">Buku</a>
+                <a href="{% url 'profile' %}" class="hover:text-yellow-300">Profile</a>
+                <a href="{% url 'logout' %}" class="hover:text-yellow-300">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-gray-800 mb-8">Daftar Buku</h1>
+
+        <!-- Search and Filter -->
+        <div class="bg-white p-6 rounded-lg shadow-lg mb-8">
+            <form method="get" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <input type="text" name="search" value="{{ request.GET.search }}" placeholder="Cari judul atau penulis..." class="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500">
+                <select name="tema" class="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500">
+                    <option value="">Semua Tema</option>
+                    {% for tema in tema_list %}
+                        <option value="{{ tema.id }}" {% if request.GET.tema == tema.id|stringformat:"i" %}selected{% endif %}>{{ tema.nama_tema }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="bg-green-500 text-white px-6 py-2 rounded-lg hover:bg-green-600 transition">
+                    Cari
+                </button>
+            </form>
+        </div>
+
+        <!-- Books Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {% for buku in buku_list %}
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                {% if buku.gambar %}
+                    <img src="{{ buku.gambar.url }}" alt="{{ buku.judul }}" class="w-full h-48 object-cover">
+                {% else %}
+                    <div class="w-full h-48 bg-gray-300 flex items-center justify-center">
+                        <span class="text-gray-500">No Image</span>
+                    </div>
+                {% endif %}
+                <div class="p-4">
+                    <span class="text-xs text-gray-500">{{ buku.tema.nama_tema }}</span>
+                    <h3 class="font-bold text-gray-800 mb-2 truncate">{{ buku.judul }}</h3>
+                    <p class="text-sm text-gray-600 mb-2">{{ buku.penulis }}</p>
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-bold {% if buku.status %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                        {{ buku.status_display }}
+                    </span>
+                    <a href="{% url 'buku_detail' buku.pk %}" class="block mt-4 bg-green-500 text-white text-center py-2 rounded-lg hover:bg-green-600 transition">
+                        Lihat Detail
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <p class="col-span-4 text-center text-gray-500 py-8">Tidak ada buku ditemukan</p>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <div class="mt-8 flex justify-center">
+            <div class="space-x-2">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1" class="px-4 py-2 bg-white rounded-lg shadow hover:bg-gray-100">First</a>
+                    <a href="?page={{ page_obj.previous_page_number }}" class="px-4 py-2 bg-white rounded-lg shadow hover:bg-gray-100">Previous</a>
+                {% endif %}
+                <span class="px-4 py-2 bg-green-500 text-white rounded-lg">{{ page_obj.number }}</span>
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}" class="px-4 py-2 bg-white rounded-lg shadow hover:bg-gray-100">Next</a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}" class="px-4 py-2 bg-white rounded-lg shadow hover:bg-gray-100">Last</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

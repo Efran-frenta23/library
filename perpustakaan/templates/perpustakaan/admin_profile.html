@@ -1,0 +1,69 @@
+{% extends 'perpustakaan/base.html' %}
+
+{% block title %}Admin Profile{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-100">
+    <!-- Navbar -->
+    <nav class="bg-green-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold">Perpustakaan - Admin</h1>
+            <div class="space-x-4">
+                <a href="{% url 'admin_dashboard' %}" class="hover:text-yellow-300">Dashboard</a>
+                <a href="{% url 'admin_profile' %}" class="hover:text-yellow-300">Profile</a>
+                <a href="{% url 'logout' %}" class="hover:text-yellow-300">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="mb-4 p-4 rounded-lg {% if message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <h1 class="text-3xl font-bold text-gray-800 mb-8">Profile Admin</h1>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Stats -->
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h3 class="text-gray-600 font-bold mb-2">Buku Ditambahkan</h3>
+                <p class="text-3xl font-bold text-green-600">{{ buku_ditambahkan }}</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h3 class="text-gray-600 font-bold mb-2">Peminjaman Aktif</h3>
+                <p class="text-3xl font-bold text-yellow-600">{{ peminjaman_aktif }}</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h3 class="text-gray-600 font-bold mb-2">Role</h3>
+                <p class="text-3xl font-bold text-green-600">Admin</p>
+            </div>
+        </div>
+
+        <!-- Profile Form -->
+        <div class="bg-white p-8 rounded-lg shadow-lg mt-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Edit Profile</h2>
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div>
+                        <label class="block text-gray-700 font-bold mb-2">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            {% for error in field.errors %}
+                                <p class="text-red-500 text-sm mt-1">{{ error }}</p>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="bg-green-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-green-600 transition">
+                    Update Profile
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'perpustakaan/base.html' %}
+
+{% block title %}Hapus Buku{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-100">
+    <nav class="bg-green-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold">Perpustakaan - Admin</h1>
+            <div class="space-x-4">
+                <a href="{% url 'admin_dashboard' %}" class="hover:text-yellow-300">Dashboard</a>
+                <a href="{% url 'admin_profile' %}" class="hover:text-yellow-300">Profile</a>
+                <a href="{% url 'logout' %}" class="hover:text-yellow-300">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex">
+        <aside class="w-64 bg-white h-screen shadow-lg">
+    <div class="p-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-6">Menu Admin</h2>
+        <ul class="space-y-2">
+            <li>
+                <a href="{% url 'admin_dashboard' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+                    Dashboard
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'tema_list' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+                    Kelola Tema
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'buku_list_admin' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+                    Kelola Buku
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'peminjaman_list_admin' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+                    Kelola Peminjaman
+                </a>
+            </li>
+        </ul>
+    </div>
+</aside>
+
+        <main class="flex-1 p-8">
+            <div class="max-w-2xl">
+                <h1 class="text-3xl font-bold text-gray-800 mb-8">Hapus Buku</h1>
+
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <p class="text-xl mb-6">Apakah Anda yakin ingin menghapus buku <strong>{{ object.judul }}</strong>?</p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="flex space-x-4">
+                            <button type="submit" class="bg-red-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-red-600 transition">
+                                Ya, Hapus
+                            </button>
+                            <a href="{% url 'buku_list_admin' %}" class="bg-gray-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-gray-600 transition">
+                                Batal
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

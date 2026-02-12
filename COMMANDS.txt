@@ -1,0 +1,308 @@
+# 📝 SEMUA COMMANDS - Perpustakaan Digital
+
+# ============================================================
+# 🚀 QUICK START
+# ============================================================
+
+cd ~/library
+uv run python manage.py runserver
+# Buka: http://127.0.0.1:8000
+
+# ============================================================
+# 👥 LOGIN CREDENTIALS
+# ============================================================
+
+# Admin:     admin / admin123
+# Pengunjung: budi / budi123, ani / ani123, charlie / charlie123
+
+# ============================================================
+# 🛠 DJANGO MANAGEMENT COMMANDS
+# ============================================================
+
+# Run development server
+uv run python manage.py runserver
+
+# Run on specific port
+uv run python manage.py runserver 8080
+
+# Make migrations
+uv run python manage.py makemigrations
+
+# Apply migrations
+uv run python manage.py migrate
+
+# Create superuser
+uv run python manage.py createsuperuser
+
+# Open Django shell
+uv run python manage.py shell
+
+# Collect static files (for production)
+uv run python manage.py collectstatic
+
+# Check for problems
+uv run python manage.py check
+
+# Show all URLs
+uv run python manage.py show_urls  # (requires django-extensions)
+
+# ============================================================
+# 📦 UV PACKAGE MANAGER
+# ============================================================
+
+# Install package
+uv add package-name
+
+# Install dev dependency
+uv add --dev package-name
+
+# Remove package
+uv remove package-name
+
+# Sync all dependencies
+uv sync
+
+# Update dependencies
+uv lock --upgrade
+
+# Show installed packages
+uv pip list
+
+# ============================================================
+# 🗄 DATABASE COMMANDS
+# ============================================================
+
+# Reset database (DELETE ALL DATA!)
+rm db.sqlite3
+rm -rf perpustakaan/migrations/0*.py
+uv run python manage.py makemigrations
+uv run python manage.py migrate
+
+# Recreate sample data
+uv run python create_sample_data.py
+
+# Backup database
+cp db.sqlite3 db.sqlite3.backup
+
+# Restore database
+cp db.sqlite3.backup db.sqlite3
+
+# ============================================================
+# 👤 USER MANAGEMENT (via Django shell)
+# ============================================================
+
+# Create admin user
+uv run python manage.py shell
+>>> from django.contrib.auth.models import User
+>>> User.objects.create_superuser('admin', 'admin@example.com', 'admin123')
+>>> exit()
+
+# Create regular user (pengunjung)
+uv run python manage.py shell
+>>> from django.contrib.auth.models import User
+>>> User.objects.create_user('username', 'email@example.com', 'password', is_staff=False)
+>>> exit()
+
+# Reset password
+uv run python manage.py shell
+>>> from django.contrib.auth.models import User
+>>> user = User.objects.get(username='admin')
+>>> user.set_password('newpassword')
+>>> user.save()
+>>> exit()
+
+# Delete user
+uv run python manage.py shell
+>>> from django.contrib.auth.models import User
+>>> User.objects.get(username='username').delete()
+>>> exit()
+
+# List all users
+uv run python manage.py shell
+>>> from django.contrib.auth.models import User
+>>> for u in User.objects.all(): print(f"{u.username} - is_staff: {u.is_staff}")
+>>> exit()
+
+# ============================================================
+# 📚 DATA MANAGEMENT (via Django shell)
+# ============================================================
+
+# Add tema
+uv run python manage.py shell
+>>> from perpustakaan.models import Tema
+>>> Tema.objects.create(nama_tema='Teknologi')
+>>> exit()
+
+# Add buku
+uv run python manage.py shell
+>>> from perpustakaan.models import Tema, Buku
+>>> from django.contrib.auth.models import User
+>>> tema = Tema.objects.get(nama_tema='Fiksi')
+>>> admin = User.objects.get(username='admin')
+>>> Buku.objects.create(
+...     judul='Judul Buku',
+...     penulis='Nama Penulis',
+...     deskripsi='Deskripsi buku',
+...     tema=tema,
+...     status=True,
+...     created_by=admin
+... )
+>>> exit()
+
+# List all books
+uv run python manage.py shell
+>>> from perpustakaan.models import Buku
+>>> for b in Buku.objects.all(): print(f"{b.judul} - {b.penulis}")
+>>> exit()
+
+# Delete all peminjaman
+uv run python manage.py shell
+>>> from perpustakaan.models import Peminjaman
+>>> Peminjaman.objects.all().delete()
+>>> exit()
+
+# ============================================================
+# 🔧 TROUBLESHOOTING COMMANDS
+# ============================================================
+
+# Check if port 8000 is in use
+lsof -i :8000
+
+# Kill process on port 8000
+kill -9 $(lsof -t -i:8000)
+
+# Check Python version
+python --version
+
+# Check Django version
+uv run python -m django --version
+
+# Test imports
+uv run python -c "import django; print(django.get_version())"
+uv run python -c "from PIL import Image; print('Pillow OK')"
+
+# Check database
+sqlite3 db.sqlite3 "SELECT name FROM sqlite_master WHERE type='table';"
+
+# ============================================================
+# 📁 FILE & FOLDER COMMANDS
+# ============================================================
+
+# Create media folder
+mkdir -p media/buku
+
+# Create static folder
+mkdir -p perpustakaan/static/{css,js,images}
+
+# List project structure
+tree -L 2 -I '__pycache__|*.pyc|.venv'
+
+# Find all HTML templates
+find . -name "*.html" -type f
+
+# Count lines of code
+find . -name "*.py" -type f -exec wc -l {} + | tail -1
+
+# ============================================================
+# 🔐 SECURITY COMMANDS
+# ============================================================
+
+# Generate new SECRET_KEY
+uv run python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+
+# ============================================================
+# 🚀 PRODUCTION COMMANDS
+# ============================================================
+
+# Collect static files
+uv run python manage.py collectstatic --noinput
+
+# Check deployment readiness
+uv run python manage.py check --deploy
+
+# Run with gunicorn (install first: uv add gunicorn)
+uv run gunicorn config.wsgi:application --bind 0.0.0.0:8000
+
+# ============================================================
+# 📊 TESTING COMMANDS
+# ============================================================
+
+# Run all tests
+uv run python manage.py test
+
+# Run specific app tests
+uv run python manage.py test perpustakaan
+
+# Run with coverage (install first: uv add coverage)
+uv run coverage run manage.py test
+uv run coverage report
+
+# ============================================================
+# 🧹 CLEANUP COMMANDS
+# ============================================================
+
+# Remove all __pycache__
+find . -type d -name __pycache__ -exec rm -rf {} +
+
+# Remove all .pyc files
+find . -name "*.pyc" -delete
+
+# Remove migration files (CAREFUL!)
+rm perpustakaan/migrations/0*.py
+
+# Clear media files
+rm -rf media/buku/*
+
+# ============================================================
+# 📝 GIT COMMANDS (if using Git)
+# ============================================================
+
+git init
+git add .
+git commit -m "Initial commit - Perpustakaan Digital"
+
+# Create .gitignore
+cat > .gitignore << 'EOF'
+*.pyc
+__pycache__/
+db.sqlite3
+media/
+.venv/
+*.log
+.env
+EOF
+
+# ============================================================
+# 🌐 NETWORK COMMANDS
+# ============================================================
+
+# Run server accessible from network
+uv run python manage.py runserver 0.0.0.0:8000
+
+# Check IP address
+hostname -I
+
+# ============================================================
+# 📖 HELP COMMANDS
+# ============================================================
+
+# Django help
+uv run python manage.py help
+
+# Specific command help
+uv run python manage.py help migrate
+
+# UV help
+uv --help
+
+# ============================================================
+# END OF COMMANDS
+# ============================================================
+
+# Quick Start:
+#   cd ~/library
+#   uv run python manage.py runserver
+#   Open: http://127.0.0.1:8000
+#   Login: admin / admin123 (admin) or budi / budi123 (pengunjung)
+
+# For full documentation, see README.md

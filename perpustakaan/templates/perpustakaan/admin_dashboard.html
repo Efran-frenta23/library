@@ -1,0 +1,118 @@
+{% extends 'perpustakaan/base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-100">
+    <!-- Navbar -->
+    <nav class="bg-green-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold">Perpustakaan - Admin</h1>
+            <div class="space-x-4">
+                <a href="{% url 'admin_dashboard' %}" class="hover:text-yellow-300">Dashboard</a>
+                <a href="{% url 'admin_profile' %}" class="hover:text-yellow-300">Profile</a>
+                <a href="{% url 'logout' %}" class="hover:text-yellow-300">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white h-screen shadow-lg">
+            <div class="p-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-6">Menu Admin</h2>
+                <ul class="space-y-2">
+                    <li>
+                        <a href="{% url 'admin_dashboard' %}" class="block px-4 py-2 bg-green-100 text-green-700 rounded-lg font-bold">
+                            Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'tema_list' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+                            Kelola Tema
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'buku_list_admin' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+                            Kelola Buku
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'peminjaman_list_admin' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+                            Kelola Peminjaman
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-8">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="mb-4 p-4 rounded-lg {% if message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <h1 class="text-3xl font-bold text-gray-800 mb-8">Dashboard Admin</h1>
+
+            <!-- Statistics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-gray-600 text-sm font-bold mb-2">Total Buku</h3>
+                    <p class="text-4xl font-bold text-green-600">{{ total_buku }}</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-gray-600 text-sm font-bold mb-2">Buku Tersedia</h3>
+                    <p class="text-4xl font-bold text-green-600">{{ buku_tersedia }}</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-gray-600 text-sm font-bold mb-2">Buku Dipinjam</h3>
+                    <p class="text-4xl font-bold text-red-600">{{ buku_dipinjam }}</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-gray-600 text-sm font-bold mb-2">Total Peminjaman</h3>
+                    <p class="text-4xl font-bold text-yellow-600">{{ total_peminjaman }}</p>
+                </div>
+            </div>
+
+            <!-- Recent Loans -->
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Peminjaman Terbaru</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="text-left py-3 px-4">User</th>
+                                <th class="text-left py-3 px-4">Buku</th>
+                                <th class="text-left py-3 px-4">Tanggal Pinjam</th>
+                                <th class="text-left py-3 px-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for peminjaman in recent_peminjaman %}
+                            <tr class="border-b hover:bg-gray-50">
+                                <td class="py-3 px-4">{{ peminjaman.user.username }}</td>
+                                <td class="py-3 px-4">{{ peminjaman.buku.judul }}</td>
+                                <td class="py-3 px-4">{{ peminjaman.tanggal_pinjam|date:"d M Y H:i" }}</td>
+                                <td class="py-3 px-4">
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold {% if peminjaman.status == 'dipinjam' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
+                                        {{ peminjaman.get_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-gray-500">Belum ada peminjaman</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

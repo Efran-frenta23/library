@@ -1,0 +1,107 @@
+{% extends 'perpustakaan/base.html' %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-100">
+    <nav class="bg-green-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold">Perpustakaan Digital</h1>
+            <div class="space-x-4">
+                <a href="{% url 'dashboard' %}" class="hover:text-yellow-300">Dashboard</a>
+                <a href="{% url 'buku_list' %}" class="hover:text-yellow-300">Buku</a>
+                <a href="{% url 'profile' %}" class="hover:text-yellow-300">Profile</a>
+                <a href="{% url 'logout' %}" class="hover:text-yellow-300">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="mb-4 p-4 rounded-lg {% if message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <h1 class="text-3xl font-bold text-gray-800 mb-8">Profile Saya</h1>
+
+        <!-- Profile Form -->
+        <div class="bg-white p-8 rounded-lg shadow-lg mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Informasi Profile</h2>
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div>
+                        <label class="block text-gray-700 font-bold mb-2">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            {% for error in field.errors %}
+                                <p class="text-red-500 text-sm mt-1">{{ error }}</p>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="bg-green-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-green-600 transition">
+                    Update Profile
+                </button>
+            </form>
+        </div>
+
+        <!-- Peminjaman Aktif -->
+        <div class="bg-white p-8 rounded-lg shadow-lg mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Buku yang Sedang Dipinjam</h2>
+            {% if peminjaman_aktif %}
+                <div class="space-y-4">
+                    {% for peminjaman in peminjaman_aktif %}
+                    <div class="border rounded-lg p-4 flex justify-between items-center">
+                        <div>
+                            <h3 class="font-bold text-gray-800">{{ peminjaman.buku.judul }}</h3>
+                            <p class="text-sm text-gray-600">Penulis: {{ peminjaman.buku.penulis }}</p>
+                            <p class="text-sm text-gray-600">Dipinjam: {{ peminjaman.tanggal_pinjam|date:"d M Y H:i" }}</p>
+                        </div>
+                        <a href="{% url 'kembalikan_buku' peminjaman.pk %}" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 transition">
+                            Kembalikan
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-gray-500 text-center py-8">Anda belum meminjam buku</p>
+            {% endif %}
+        </div>
+
+        <!-- Riwayat Peminjaman -->
+        <div class="bg-white p-8 rounded-lg shadow-lg">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Riwayat Peminjaman</h2>
+            {% if riwayat_peminjaman %}
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="text-left py-3 px-4">Buku</th>
+                                <th class="text-left py-3 px-4">Penulis</th>
+                                <th class="text-left py-3 px-4">Tanggal Pinjam</th>
+                                <th class="text-left py-3 px-4">Tanggal Kembali</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for peminjaman in riwayat_peminjaman %}
+                            <tr class="border-b hover:bg-gray-50">
+                                <td class="py-3 px-4">{{ peminjaman.buku.judul }}</td>
+                                <td class="py-3 px-4">{{ peminjaman.buku.penulis }}</td>
+                                <td class="py-3 px-4">{{ peminjaman.tanggal_pinjam|date:"d M Y" }}</td>
+                                <td class="py-3 px-4">{{ peminjaman.tanggal_kembali|date:"d M Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-gray-500 text-center py-8">Belum ada riwayat peminjaman</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
